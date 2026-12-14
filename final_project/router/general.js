@@ -61,26 +61,20 @@ public_users.get('/isbn/:isbn', async function (req, res) {
 });
   
 // Get book details based on author
-public_users.get('/author/:author',function (req, res) {
-  //Write your code here
-  const author = req.params.author;
-
-  // 1. Get all keys of the books object
-  const keys = Object.keys(books);
-
-  // 2. Iterate and match the author
-  const matches = [];
-  keys.forEach((key) => {
-    if (books[key].author.toLowerCase() === author.toLowerCase()) {
-      matches.push({ isbn: key, ...books[key] });
-    }
+public_users.get('/author/:author', function (req, res) {
+    const author = req.params.author;
+  
+    axios.get(`http://localhost:5000/books/author/${encodeURIComponent(author)}`)
+      .then((response) => {
+        return res.status(200).send(JSON.stringify(response.data, null, 4));
+      })
+      .catch((error) => {
+        if (error.response && error.response.status === 404) {
+          return res.status(404).json({ message: "No books found for author: " + author });
+        }
+        return res.status(500).json({ message: "Error fetching books by author", error: error.message });
+      });
   });
-
-  if (matches.length > 0) {
-    return res.status(200).json({ booksbyauthor: matches });
-  }
-  return res.status(404).json({ message: "No books found for author: " + author });
-});
 
 // Get all books based on title
 public_users.get('/title/:title',function (req, res) {
