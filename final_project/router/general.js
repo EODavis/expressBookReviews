@@ -73,29 +73,22 @@ public_users.get('/author/:author', function (req, res) {
           return res.status(404).json({ message: "No books found for author: " + author });
         }
         return res.status(500).json({ message: "Error fetching books by author", error: error.message });
-      });
-  });
+    });
+});
 
-// Get all books based on title
-public_users.get('/title/:title',function (req, res) {
-  //Write your code here
-  const title = req.params.title;
-
-  // 1. Get all keys of the books object
-  const keys = Object.keys(books);
-
-  // 2. Iterate and match the author
-  const matches = [];
-  keys.forEach((key) => {
-    if (books[key].title.toLowerCase() === title.toLowerCase()) {
-      matches.push({ isbn: key, ...books[key] });
-    }
-  });
-
-  if (matches.length > 0) {
-    return res.status(200).json({ booksbytitle: matches });
-  }
-  return res.status(404).json({ message: "No books found with title: " + title });
+public_users.get('/title/:title', function (req, res) {
+    const title = req.params.title;
+  
+    axios.get(`http://localhost:5000/books/title/${encodeURIComponent(title)}`)
+      .then((response) => {
+        return res.status(200).send(JSON.stringify(response.data, null, 4));
+      })
+      .catch((error) => {
+        if (error.response && error.response.status === 404) {
+          return res.status(404).json({ message: "No books found with title: " + title });
+        }
+        return res.status(500).json({ message: "Error fetching books by title", error: error.message });
+    });
 });
 
 //  Get book review
